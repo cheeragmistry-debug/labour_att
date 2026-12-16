@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Labour Attendance</title>
+<meta name="claude:search" content="A mobile attendance register for site labourers. Add workers with a daily wage, mark each day as present, half day or absent, and see monthly totals and wages owed. Data is saved on the device. Looks like a simple muster roll or attendance register.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3efe6;--card:#fffdf8;--ink:#23201a;--mute:#7a7365;--line:#ddd5c4;--pres:#2f7d4f;--half:#d99a1f;--abs:#c0432f;--brand:#1f4e5f;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171a1c;--card:#222629;--ink:#eee9dd;--mute:#a39d90;--line:#363b3e;--pres:#4fb27a;--half:#e8b24a;--abs:#e5715d;--brand:#6fb3c7;--on:#10181b}}
+:root[data-theme="dark"]{--bg:#171a1c;--card:#222629;--ink:#eee9dd;--mute:#a39d90;--line:#363b3e;--pres:#4fb27a;--half:#e8b24a;--abs:#e5715d;--brand:#6fb3c7;--on:#10181b}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",Roboto,sans-serif;font-size:16px;padding-bottom:84px}
+header{background:var(--brand);color:var(--on);padding:16px 16px 14px}
+h1{margin:0;font-size:20px;letter-spacing:.2px}
+.sub{font-size:13px;opacity:.85;margin-top:2px}
+.datebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.datebar button{background:rgba(255,255,255,.18);color:inherit;border:0;border-radius:10px;width:44px;height:44px;font-size:20px}
+.datebar input{flex:1;height:44px;border-radius:10px;border:0;padding:0 10px;font-size:16px;text-align:center;background:var(--card);color:var(--ink)}
+#site,#team{width:100%;height:44px;margin-top:10px;border-radius:10px;border:0;padding:0 10px;font-size:16px;background:var(--card);color:var(--ink)}
+nav{display:flex;background:var(--card);border-bottom:1px solid var(--line)}
+nav button{flex:1;padding:14px 4px;border:0;background:none;color:var(--mute);font-size:15px;font-weight:600;border-bottom:3px solid transparent}
+nav button.on{color:var(--brand);border-color:var(--brand)}
+main{padding:12px}
+.summary{display:flex;gap:8px;margin-bottom:12px}
+.summary div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.summary b{display:block;font-size:22px}
+.summary span{font-size:12px;color:var(--mute)}
+.worker{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.wtop{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.wtop strong{font-size:17px}
+.wtop small{color:var(--mute)}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;height:46px;border-radius:10px;border:2px solid var(--line);background:none;color:var(--ink);font-size:15px;font-weight:600}
+.seg button.p.on{background:var(--pres);border-color:var(--pres);color:#fff}
+.seg button.h.on{background:var(--half);border-color:var(--half);color:#1b1405}
+.seg button.a.on{background:var(--abs);border-color:var(--abs);color:#fff}
+.ot{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.ot span{flex:1;color:var(--mute);font-size:14px}.ot b{min-width:56px;text-align:center}.ot button{width:44px;height:40px;border-radius:10px;border:2px solid var(--line);background:none;color:var(--ink);font-size:20px}
+.seg button{font-size:13px}.seg button.d.on{background:var(--brand);border-color:var(--brand);color:var(--on)}
+.add{display:flex;gap:8px;margin-bottom:12px}
+input.t{height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--card);color:var(--ink);min-width:0}
+.add .name{flex:2}.add .wage{flex:1}
+.btn{height:46px;border:0;border-radius:10px;background:var(--brand);color:var(--on);font-weight:700;padding:0 16px;font-size:15px}
+.btn.ghost{background:none;color:var(--abs);border:1px solid var(--line);height:38px;font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600;font-size:13px}
+tfoot td{font-weight:700;border-bottom:0}
+.tbl{border-radius:14px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.08);background:var(--card)}
+table{border:0;border-collapse:separate;border-spacing:0}
+thead th{background:var(--brand);color:var(--on);font-size:12px;text-transform:uppercase;letter-spacing:.5px;padding:13px 10px;border-bottom:0}
+tbody td{padding:12px 10px}
+tbody tr:nth-child(even) td{background:rgba(127,127,127,.09)}
+tbody td:first-child{font-weight:600}
+tbody td:last-child{font-weight:700}
+tfoot td{background:rgba(127,127,127,.18);font-size:15px;border-top:2px solid var(--brand)}
+tfoot td:last-child{color:var(--brand)}
+.worker,.summary div{box-shadow:0 1px 5px rgba(0,0,0,.07)}
+.summary div:nth-child(1){border-top:4px solid var(--pres)}.summary div:nth-child(2){border-top:4px solid var(--half)}.summary div:nth-child(3){border-top:4px solid var(--brand)}.summary div:nth-child(4){border-top:4px solid var(--abs)}
+@media print{
+html:root:root:root{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#bbb;--brand:#1f4e5f;--on:#fff}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:#fff;padding-bottom:0}
+nav,.bar,.datebar,#site,#team,.noprint,.sub{display:none!important}
+header{background:none;color:#000;padding:0 0 8px;border-bottom:2px solid #1f4e5f}
+main{padding:8px 0}
+.tbl{overflow:visible;box-shadow:none}
+table{font-size:11px}
+th,td{padding:6px 5px}
+tr{page-break-inside:avoid}
+}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}.av.ph{display:inline-flex;align-items:center;justify-content:center;background:var(--brand);color:var(--on);font-weight:700;font-size:18px}.wtop{align-items:center}
+.empty{text-align:center;color:var(--mute);padding:36px 16px;line-height:1.5}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);display:flex;gap:8px}
+.bar .btn{flex:1}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Labour attendance</h1>
+  <div class="sub" id="sub"></div>
+  <div class="datebar">
+    <button id="prev" aria-label="Previous day">‹</button>
+    <input type="date" id="date">
+    <button id="next" aria-label="Next day">›</button>
+  </div>
+  <select id="site" aria-label="Site"></select>
+  <select id="team" aria-label="Team"></select>
+</header>
+<nav>
+  <button id="tab-day" class="on">Today</button>
+  <button id="tab-workers">Workers</button>
+  <button id="tab-month">Month</button>
+</nav>
+<main>
+  <section id="v-day"></section>
+  <section id="v-workers" class="hide"></section>
+  <section id="v-month" class="hide"></section>
+</main>
+<div class="bar" id="bar">
+  <button class="btn" id="allP">Mark all present</button>
+</div>
+<script>
+(function(){
+  var KEY="labour-attendance-v1";
+  var state={workers:[],att:{}};
+  try{var s=localStorage.getItem(KEY);if(s)state=JSON.parse(s)}catch(e){}
+  if(!state.workers)state.workers=[];if(!state.att)state.att={};if(!state.ot)state.ot={};if(!state.tadv)state.tadv={};
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+  function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
+  var cur=iso(new Date());
+  var tab="day",site="",team="",mon="",showRep=false,pend=null,stream=null;
+  var $=function(i){return document.getElementById(i)};
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function get(day,id){return (state.att[day]||{})[id]||""}
+  function getot(day,id){return ((state.ot[day]||{})[id])||0}
+  function setot(day,id,d){if(!state.ot[day])state.ot[day]={};state.ot[day][id]=Math.max(0,getot(day,id)+d);save();render()}
+  function otRate(w){return w.ot!=null?w.ot:Math.round(w.wage/8*100)/100}
+  function vis(){return state.workers.filter(function(w){return (!site||w.site===site)&&(!team||w.team===team)})}
+  function getadv(day,t){return ((state.tadv[day]||{})[t])||0}
+  function setadv(day,t,v){if(!state.tadv[day])state.tadv[day]={};state.tadv[day][t]=v;save()}
+  function advHtml(){var ts=team?[team]:teams();if(!ts.length)return "";var h='<div class="worker"><strong>Advance to team</strong>';ts.forEach(function(t){h+='<div class="ot"><span>'+esc(t)+' ₹</span><input class="t" style="width:110px;text-align:right" type="number" inputmode="numeric" min="0" data-adv="'+esc(t)+'" value="'+(getadv(cur,t)||'')+'" placeholder="0"></div>'});return h+'</div>'}
+  function payTable(ip,dp,op,tw){if(!ip)return "";return '<p style="margin:18px 0 10px;font-weight:700">Individual payment calculation</p><div class="tbl"><table><thead><tr><th>Worker</th><th>Days</th><th>Rate</th><th>Day pay</th><th>OT hr</th><th>OT pay</th><th>Total</th></tr></thead><tbody>'+ip+'</tbody><tfoot><tr><td>Total</td><td colspan="2"></td><td>₹'+Math.round(dp)+'</td><td></td><td>₹'+Math.round(op)+'</td><td>₹'+Math.round(tw)+'</td></tr></tfoot></table></div><p style="font-size:13px;color:var(--mute);margin:8px 0 0">Day pay = days × daily wage (half day counts 0.5, double counts 2). OT pay = OT hours × OT rate.</p>'}
+  function desigOpts(){var o=["Helper","Mason","Carpenter","Painter","Electrician","Plumber","Supervisor"];state.workers.forEach(function(w){if(w.desig&&o.indexOf(w.desig)<0)o.push(w.desig)});return o.map(function(s){return '<option value="'+esc(s)+'">'}).join("")}
+  function reportText(){var ym=cur.slice(0,7),mt=new Date(ym+"-01T00:00:00").toLocaleDateString(undefined,{month:"long",year:"numeric"});var L=["LABOUR ATTENDANCE REPORT",mt+(team?" | Team: "+team:"")+(site?" | Site: "+site:""),""];var tot=0,sn=0,tg={};vis().forEach(function(w){var d=0,H=0,D=0,A=0,O=0;Object.keys(state.att).forEach(function(day){if(day.indexOf(ym)===0){var v=state.att[day][w.id];if(v==="P")d++;else if(v==="H")H++;else if(v==="D")D++;else if(v==="A")A++}});Object.keys(state.ot).forEach(function(day){if(day.indexOf(ym)===0)O+=getot(day,w.id)});var days=d+H*0.5+D*2,gross=days*w.wage+O*otRate(w);sn++;L.push(sn+". "+w.name+(w.desig?" ("+w.desig+")":"")+(w.team?" - "+w.team:""));L.push("   Present "+d+", Half "+H+", Double "+D+", Absent "+A);L.push("   Days "+days+" x Rs "+w.wage+" = Rs "+Math.round(days*w.wage)+" | OT "+O+" hr = Rs "+Math.round(O*otRate(w)));L.push("   TOTAL: Rs "+Math.round(gross));L.push("");tot+=gross;var k=w.team||"No team";tg[k]=(tg[k]||0)+gross});if(!sn)return "No workers to report.";Object.keys(tg).sort().forEach(function(k){var a=0;if(k!=="No team")Object.keys(state.tadv).forEach(function(day){if(day.indexOf(ym)===0)a+=getadv(day,k)});L.push("TEAM "+k+": Wages Rs "+Math.round(tg[k])+" | Advance Rs "+Math.round(a)+" | Net Rs "+Math.round(tg[k]-a))});L.push("");L.push("TOTAL WAGES: Rs "+Math.round(tot));return L.join("\n")}
+  function reportBox(){return '<div class="worker" style="margin-top:16px"><strong>Share report</strong><p style="color:var(--mute);font-size:14px;margin:6px 0 10px">Makes a plain text report of this month for the selected team and site. Paste it into WhatsApp or Notes.</p><textarea id="rp" style="width:100%;height:170px;padding:10px;font-size:13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-family:monospace" placeholder="Report appears here"></textarea><div class="add" style="margin:10px 0 0"><button class="btn" id="mkrp">Create report</button></div><p id="rpmsg" style="font-size:14px;margin:8px 0 0"></p></div>'}
+  function shrink(f,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(im.width,im.height),c=document.createElement("canvas");c.width=c.height=160;c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);cb(c.toDataURL("image/jpeg",0.7))};im.onerror=function(){cb(null)};im.src=r.result};r.onerror=function(){cb(null)};r.readAsDataURL(f)}
+  function av(w){return w.photo?'<img class="av" src="'+w.photo+'" alt="">':'<span class="av ph">'+esc((w.name||"?").charAt(0).toUpperCase())+'</span>'}
+  function pm(t){var e=$("phmsg");if(e)e.textContent=t}
+  function camClose(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}var o=$("camov");if(o)o.remove()}
+  function camOpen(){var fail=function(){pm("Camera is blocked here. Take the photo with your Camera app, then tap Choose file.")};if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fail();return}navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}).then(function(s){stream=s;var o=document.createElement("div");o.id="camov";o.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px";o.innerHTML='<video id="camv" autoplay playsinline muted style="max-width:100%;max-height:70%"></video><div style="display:flex;gap:10px"><button class="btn" id="camsnap">Capture</button><button class="btn" id="camx" style="background:#555;color:#fff">Cancel</button></div>';document.body.appendChild(o);$("camv").srcObject=s}).catch(fail)}
+  function camSnap(){var v=$("camv");if(!v||!v.videoWidth){camClose();return}var s=Math.min(v.videoWidth,v.videoHeight),c=document.createElement("canvas");c.width=c.height=160;c.getContext("2d").drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,160,160);pend=c.toDataURL("image/jpeg",0.7);camClose();pm("Photo captured")}
+  function teamSum(ym,tg){var ks=Object.keys(tg).sort();if(!ks.length)return "";var r="",sg=0,sa=0;ks.forEach(function(k){var a=0;if(k!=="No team")Object.keys(state.tadv).forEach(function(day){if(day.indexOf(ym)===0)a+=getadv(day,k)});sg+=tg[k];sa+=a;r+='<tr><td>'+esc(k)+'</td><td>₹'+Math.round(tg[k])+'</td><td>₹'+Math.round(a)+'</td><td>₹'+Math.round(tg[k]-a)+'</td></tr>'});return '<p style="margin:18px 0 10px;font-weight:700">Team advance and net</p><div class="tbl"><table><thead><tr><th>Team</th><th>Wages</th><th>Advance</th><th>Net</th></tr></thead><tbody>'+r+'</tbody><tfoot><tr><td>Total</td><td>₹'+Math.round(sg)+'</td><td>₹'+Math.round(sa)+'</td><td>₹'+Math.round(sg-sa)+'</td></tr></tfoot></table></div>'}
+  function teams(){var o=[];state.workers.forEach(function(w){if(w.team&&o.indexOf(w.team)<0)o.push(w.team)});return o.sort()}
+  function sites(){var o=[];state.workers.forEach(function(w){if(w.site&&o.indexOf(w.site)<0)o.push(w.site)});return o.sort()}
+  function set(day,id,v){if(!state.att[day])state.att[day]={};if(state.att[day][id]===v)delete state.att[day][id];else state.att[day][id]=v;save();render()}
+  function pretty(d){var t=new Date(d+"T00:00:00");return t.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}
+  function renderDay(){
+    var h="";
+    if(!vis().length){return '<div class="empty">No workers here yet.<br>Open the Workers tab and add your first labourer.</div>'}
+    var p=0,hf=0,a=0,dd=0,sn=0;
+    vis().forEach(function(w){var v=get(cur,w.id);if(v==="P")p++;else if(v==="H")hf++;else if(v==="D")dd++;else if(v==="A")a++});
+    h+='<div class="summary"><div><b style="color:var(--pres)">'+p+'</b><span>Present</span></div><div><b style="color:var(--half)">'+hf+'</b><span>Half day</span></div><div><b style="color:var(--brand)">'+dd+'</b><span>Double</span></div><div><b style="color:var(--abs)">'+a+'</b><span>Absent</span></div></div>'+advHtml();
+    state.workers.forEach(function(w){
+      var v=get(cur,w.id);
+      if((site&&w.site!==site)||(team&&w.team!==team))return;h+='<div class="worker"><div class="wtop"><span style="display:flex;align-items:center;gap:10px">'+av(w)+'<strong>'+(++sn)+'. '+esc(w.name)+(w.desig?' ('+esc(w.desig)+')':'')+'</strong></span><small>₹'+w.wage+'/day'+(w.team?' · '+esc(w.team):'')+(w.site?' · '+esc(w.site):'')+'</small></div><div class="seg">'+
+      '<button class="p'+(v==="P"?" on":"")+'" data-id="'+w.id+'" data-v="P">Present</button>'+
+      '<button class="h'+(v==="H"?" on":"")+'" data-id="'+w.id+'" data-v="H">Half day</button>'+
+      '<button class="d'+(v==="D"?" on":"")+'" data-id="'+w.id+'" data-v="D">Double</button>'+
+      '<button class="a'+(v==="A"?" on":"")+'" data-id="'+w.id+'" data-v="A">Absent</button></div><div class="ot"><span>Overtime</span><button data-ot="'+w.id+'" data-d="-1" aria-label="Less overtime">−</button><b>'+getot(cur,w.id)+' hr</b><button data-ot="'+w.id+'" data-d="1" aria-label="More overtime">+</button></div></div>';
+    });
+    return h;
+  }
+  function renderWorkers(){var sn=0;
+    var h='<div class="add"><input class="t name" id="nm" placeholder="Worker name"><input class="t wage" id="wg" type="number" inputmode="numeric" placeholder="Daily wage"></div><div class="add"><button class="btn" id="camopen" style="flex:1">Take photo</button><label class="btn" style="display:flex;align-items:center;justify-content:center;flex:1;cursor:pointer">Choose file<input type="file" id="ph" accept="image/*" style="display:none"></label></div><p id="phmsg" style="font-size:14px;margin:0 0 12px;color:var(--mute)">'+(pend?"Photo captured":"No photo selected")+'</p><div class="add"><input class="t name" id="dg" list="dl" placeholder="Designation (Helper, Mason...)"><datalist id="dl">'+desigOpts()+'</datalist></div><div class="add"><input class="t name" id="tm" list="tl" placeholder="Team / contractor name" value="'+esc(team)+'"><datalist id="tl">'+teams().map(function(s){return '<option value="'+esc(s)+'">'}).join("")+'</datalist></div><div class="add"><input class="t name" id="st" list="sl" placeholder="Site (e.g. Site A)" value="'+esc(site)+'"><datalist id="sl">'+sites().map(function(s){return '<option value="'+esc(s)+'">'}).join("")+'</datalist></div><div class="add"><input class="t name" id="otr" type="number" inputmode="decimal" placeholder="OT rate per hour (blank = wage ÷ 8)"><button class="btn" id="addw">Add</button></div>';
+    if(!state.workers.length)h+='<div class="empty">Add a name and daily wage to start taking attendance.</div>';
+    state.workers.forEach(function(w){
+      if((site&&w.site!==site)||(team&&w.team!==team))return;h+='<div class="worker row"><div style="display:flex;align-items:center;gap:10px"><label style="cursor:pointer">'+av(w)+'<input type="file" accept="image/*" data-ph="'+w.id+'" style="display:none"></label><div><strong>'+(++sn)+'. '+esc(w.name)+(w.desig?' ('+esc(w.desig)+')':'')+'</strong><br><small style="color:var(--mute)">₹'+w.wage+' per day · OT ₹'+otRate(w)+'/hr'+(w.team?' · '+esc(w.team):'')+(w.site?' · '+esc(w.site):'')+'</small></div></div><button class="btn ghost" data-del="'+w.id+'">Remove</button></div>';
+    });
+    return h;
+  }
+  function bm(t){var e=$("bkmsg");if(e)e.textContent=t}
+  function backupHtml(){return '<div class="worker" style="margin-top:16px"><strong>Backup and restore</strong><p style="color:var(--mute);font-size:14px;margin:6px 0 10px">Tap Create backup, copy the text and save it in Notes or WhatsApp. To restore, paste it below and tap Restore.</p><textarea id="bk" style="width:100%;height:110px;padding:10px;font-size:13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-family:monospace" placeholder="Backup text appears here"></textarea><div class="add" style="margin:10px 0 0"><button class="btn" id="mkbk">Create backup</button><button class="btn" id="rsbk" style="background:var(--abs);color:#fff">Restore</button></div><p id="bkmsg" style="font-size:14px;margin:8px 0 0"></p></div>'}
+  function monCtl(ym){var s={};[state.att,state.ot,state.tadv].forEach(function(o){Object.keys(o).forEach(function(d){s[d.slice(0,7)]=1})});var n=new Date();for(var i=0;i<12;i++){var x=new Date(n.getFullYear(),n.getMonth()-i,1);s[iso(x).slice(0,7)]=1}s[ym]=1;var ks=Object.keys(s).sort().reverse();var o=ks.map(function(k){var l=new Date(k+"-01T00:00:00").toLocaleDateString(undefined,{month:"long",year:"numeric"});return '<option value="'+k+'"'+(k===ym?' selected':'')+'>'+l+'</option>'}).join("");return '<div class="noprint"><div class="add"><select id="monsel" style="flex:1;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;background:var(--card);color:var(--ink)">'+o+'</select><button class="btn" id="genrep">Generate report</button></div>'+(showRep?'<p style="font-size:13px;color:var(--mute);margin:0 0 12px">To save as PDF: Chrome menu (⋮) → Share → Print → Save as PDF.</p>':'<div class="empty">Select a month and tap Generate report.</div>')+'</div>'}
+  function renderMonth(){
+    var ym=mon||cur.slice(0,7);var ctl=monCtl(ym);if(!showRep)return ctl;
+    if(!state.workers.length)return ctl+'<div class="empty">Add workers to see monthly totals.</div>';
+    var rows="",tp=0,tw=0,tg={},sn=0,ip="",dp=0,op=0;
+    state.workers.forEach(function(w){
+      if((site&&w.site!==site)||(team&&w.team!==team))return;var d=0,H=0,A=0,O=0,D=0;
+      Object.keys(state.att).forEach(function(day){
+        if(day.indexOf(ym)===0){var v=state.att[day][w.id];if(v==="P")d++;else if(v==="H")H++;else if(v==="D")D++;else if(v==="A")A++}
+      });
+      Object.keys(state.ot).forEach(function(day){if(day.indexOf(ym)===0)O+=getot(day,w.id)});
+      var days=d+H*0.5+D*2,gross=days*w.wage+O*otRate(w),pay=gross;tp+=days;tw+=pay;var tk=w.team||"No team";ip+='<tr><td>'+(ip.split('<tr>').length)+'. '+esc(w.name)+(w.desig?'<br><small style="color:var(--mute)">'+esc(w.desig)+'</small>':'')+'</td><td>'+days+'</td><td>₹'+w.wage+'</td><td>₹'+Math.round(days*w.wage)+'</td><td>'+O+'</td><td>₹'+Math.round(O*otRate(w))+'</td><td>₹'+Math.round(gross)+'</td></tr>';dp+=days*w.wage;op+=O*otRate(w);tg[tk]=(tg[tk]||0)+gross;
+      rows+='<tr><td>'+(++sn)+'. '+esc(w.name)+(w.desig?'<br><small style="color:var(--mute)">'+esc(w.desig)+'</small>':'')+'</td><td>'+d+'</td><td>'+H+'</td><td>'+D+'</td><td>'+A+'</td><td>'+O+'</td><td>₹'+Math.round(gross)+'</td></tr>';
+    });
+    var t=new Date(ym+"-01T00:00:00").toLocaleDateString(undefined,{month:"long",year:"numeric"});
+    return ctl+'<p style="margin:0 0 10px;font-weight:700">'+t+(team?' · '+esc(team):'')+(site?' · '+esc(site):'')+'</p><div class="tbl"><table><thead><tr><th>Worker</th><th>Full</th><th>Half</th><th>Dbl</th><th>Abs</th><th>OT hr</th><th>Wages</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td>Total</td><td colspan="5">'+tp+' days</td><td>₹'+Math.round(tw)+'</td></tr></tfoot></table></div>'+payTable(ip,dp,op,tw)+teamSum(ym,tg);
+  }
+  function render(){
+    var ss=sites();if(site&&ss.indexOf(site)<0)site="";var sel=$("site");sel.innerHTML='<option value="">All sites</option>'+ss.map(function(s){return '<option value="'+esc(s)+'"'+(s===site?' selected':'')+'>'+esc(s)+'</option>'}).join("");sel.style.display=ss.length?"block":"none";var ts=teams();if(team&&ts.indexOf(team)<0)team="";var tsel=$("team");tsel.innerHTML='<option value="">All teams</option>'+ts.map(function(s){return '<option value="'+esc(s)+'"'+(s===team?' selected':'')+'>'+esc(s)+'</option>'}).join("");tsel.style.display=ts.length?"block":"none";$("date").value=cur;
+    $("sub").textContent=pretty(cur);
+    $("v-day").innerHTML=renderDay();
+    $("v-workers").innerHTML=renderWorkers()+backupHtml();
+    $("v-month").innerHTML=renderMonth();
+    ["day","workers","month"].forEach(function(n){
+      $("v-"+n).classList.toggle("hide",n!==tab);
+      $("tab-"+n).classList.toggle("on",n===tab);
+    });
+    $("bar").classList.toggle("hide",tab!=="day"||!vis().length);
+  }
+  function shift(n){var d=new Date(cur+"T00:00:00");d.setDate(d.getDate()+n);cur=iso(d);render()}
+  document.addEventListener("change",function(e){var i=e.target;if(i.id==="ph"||i.id==="phc"){var pm=$("phmsg");if(pm)pm.textContent=i.files&&i.files[0]?"Photo selected: "+i.files[0].name:"No photo selected";return}if(i.dataset&&i.dataset.ph&&i.files&&i.files[0]){shrink(i.files[0],function(u){if(u)state.workers.forEach(function(w){if(w.id===i.dataset.ph)w.photo=u});save();render()});return}if(i.id==="monsel"){mon=i.value;showRep=false;render();return}if(i.dataset&&i.dataset.adv){setadv(cur,i.dataset.adv,Math.max(0,parseFloat(i.value)||0))}});
+  $("site").onchange=function(e){site=e.target.value;render()};
+  $("team").onchange=function(e){team=e.target.value;render()};
+  $("prev").onclick=function(){shift(-1)};
+  $("next").onclick=function(){shift(1)};
+  $("date").onchange=function(e){if(e.target.value){cur=e.target.value;render()}};
+  ["day","workers","month"].forEach(function(n){$("tab-"+n).onclick=function(){tab=n;render()}});
+  $("allP").onclick=function(){
+    if(!state.att[cur])state.att[cur]={};
+    vis().forEach(function(w){if(!state.att[cur][w.id])state.att[cur][w.id]="P"});
+    save();render();
+  };
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    if(b.dataset.v){set(cur,b.dataset.id,b.dataset.v)}
+    else if(b.dataset.ot){setot(cur,b.dataset.ot,parseFloat(b.dataset.d)*0.5)}
+    else if(b.dataset.del){
+      if(b.dataset.armed){state.workers=state.workers.filter(function(w){return w.id!==b.dataset.del});save();render()}
+      else{b.dataset.armed="1";b.textContent="Tap again to remove"}
+    }
+    else if(b.id==="camopen"){camOpen()}
+    else if(b.id==="camsnap"){camSnap()}
+    else if(b.id==="camx"){camClose()}
+    else if(b.id==="genrep"){showRep=true;render()}
+    else if(b.id==="mkrp"){
+      var rt=reportText();$("rp").value=rt;$("rp").select();var rm=$("rpmsg");
+      try{navigator.clipboard.writeText(rt).then(function(){rm.textContent="Report copied. Paste it into WhatsApp or Notes."},function(){rm.textContent="Report created. Press and hold the text, then tap Copy."})}catch(x){rm.textContent="Report created. Press and hold the text, then tap Copy."}
+    }
+    else if(b.id==="mkbk"){
+      var t=JSON.stringify(state);$("bk").value=t;$("bk").select();
+      try{navigator.clipboard.writeText(t).then(function(){bm("Backup copied. Paste it into Notes or WhatsApp to keep it.")},function(){bm("Backup created. Press and hold the text, then tap Copy.")})}catch(x){bm("Backup created. Press and hold the text, then tap Copy.")}
+    }
+    else if(b.id==="rsbk"){
+      var o;try{o=JSON.parse($("bk").value.trim())}catch(x){o=null}
+      if(!o||!Array.isArray(o.workers)||typeof o.att!=="object"){bm("That is not a backup. Paste the full backup text first.");return}
+      if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Tap again to confirm";bm("Restoring replaces everything on this phone.");return}
+      state={workers:o.workers,att:o.att||{},ot:o.ot||{},tadv:o.tadv||{}};save();render();bm("Restored "+state.workers.length+" workers.");
+    }
+    else if(b.id==="addw"){
+      var n=$("nm").value.trim(),g=parseFloat($("wg").value);
+      if(!n||!(g>=0)){$("nm").focus();return}
+      var r=parseFloat($("otr").value);var nw={id:"w"+Date.now(),name:n,wage:g,ot:r>=0?r:null,site:($("st").value||"").trim(),team:($("tm").value||"").trim(),desig:($("dg").value||"").trim()};var pf=$("ph").files&&$("ph").files[0];if(pend&&!pf){nw.photo=pend}pend=null;if(pf){shrink(pf,function(u){if(u)nw.photo=u;state.workers.push(nw);save();render()})}else{state.workers.push(nw);save();render()}
+    }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

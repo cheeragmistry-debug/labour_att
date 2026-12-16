@@ -1,0 +1,24 @@
+BUILD THE APK ONLINE (no Node.js or Android Studio needed)
+Works from any browser, including an old Windows 7 laptop.
+You need a free GitHub account (https://github.com).
+
+1. Unzip this folder on your laptop.
+2. Sign up / log in at github.com.
+3. Click "+" (top right) > New repository. Name it labour-attendance,
+   choose Public or Private, tick "Add a README file", click Create.
+4. In the new repository click: Add file > Upload files.
+5. Open the unzipped folder and drag EVERYTHING inside it into the page:
+     www (folder), .github (folder), package.json,
+     capacitor.config.json, fix-manifest.js
+   Make sure the .github folder is included (it holds the build recipe).
+   Click "Commit changes".
+6. Click the "Actions" tab. If asked, click "I understand my workflows, enable them".
+7. Click "Build APK" on the left, then "Run workflow" > "Run workflow".
+8. Wait about 5-10 minutes until it shows a green tick.
+9. Click the finished run, scroll to "Artifacts", download
+   "labour-attendance-apk". Unzip it to get app-debug.apk.
+10. Send app-debug.apk to your phone and install it
+    (allow "Install unknown apps" if Android asks).
+
+If the run shows a red cross, open it, copy the error text and send it to me.
+NOTE: a Private repository is best, so only you can see your files.
